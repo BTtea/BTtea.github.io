@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日文 50 音全功能特訓工具</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+      background-color: #f0f4f8;
+    }
+    .card {
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+    }
+    /* 設定區塊樣式 */
+    .settings-panel {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+      text-align: left;
+      font-size: 13px;
+    }
+    .setting-group {
+      margin-bottom: 12px;
+    }
+    .setting-group:last-child {
+      margin-bottom: 0;
+    }
+    .setting-title {
+      font-weight: bold;
+      color: #475569;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .radio-group {
+      display: flex;
+      gap: 12px;
+    }
+    .radio-group label, .checkbox-grid label {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #334155;
+    }
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .mini-btn {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+      color: #334155;
+    }
+    .mini-btn:hover {
+      background: #cbd5e1;
+    }
+    .apply-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px;
+      background-color: #475569;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .apply-btn:hover {
+      background-color: #334155;
+    }
+    /* 測驗區樣式 */
+    .header-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+    .badge {
+      background-color: #e1f0fa;
+      color: #2980b9;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+    .badge.review {
+      background-color: #fdecea;
+      color: #e74c3c;
+    }
+    .kana {
+      font-size: 96px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin: 6px 0;
+      user-select: none;
+      line-height: 1.2;
+    }
+    .speak-btn {
+      background-color: #f1f3f5;
+      color: #495057;
+      border: 1px solid #ced4da;
+      padding: 5px 14px;
+      font-size: 13px;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .speak-btn:hover {
+      background-color: #e9ecef;
+    }
+    input[type="text"] {
+      width: 85%;
+      padding: 12px;
+      font-size: 20px;
+      text-align: center;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    input[type="text"]:focus {
+      border-color: #3498db;
+    }
+    .submit-btn {
+      width: 92%;
+      padding: 12px;
+      font-size: 18px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .submit-btn:hover {
+      background-color: #2980b9;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <!-- 題庫與語音設定區 -->
+  <div class="settings-panel">
+    <div class="setting-group">
+      <div class="setting-title">1. 字體模式</div>
+      <div class="radio-group">
+        <label><input type="radio" name="scriptType" value="hira" checked> 平假名</label>
+        <label><input type="radio" name="scriptType" value="kata"> 片假名</label>
+        <label><input type="radio" name="scriptType" value="both"> 混合隨機</label>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-title">2. 語音朗讀 (TTS)</div>
+      <div class="radio-group">
+        <label><input type="radio" name="ttsMode" value="onAnswer" checked> 答對/送出時唸</label>
+        <label><input type="radio" name="ttsMode" value="onShow"> 顯示題目就唸</label>
+        <label><input type="radio" name="ttsMode" value="off"> 靜音</label>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-title">
+        <span>3. 行別篩選</span>
+        <div>
+          <button type="button" class="mini-btn" id="selectAllBtn">全選</button>
+          <button type="button" class="mini-btn" id="clearAllBtn">全不選</button>
+        </div>
+      </div>
+      <div class="checkbox-grid" id="rowCheckboxes">
+        <!-- 由 JS 動態產生 10 個行別勾選框 -->
+      </div>
+    </div>
+
+    <button type="button" class="apply-btn" id="applySettingsBtn">套用設定並重新洗牌</button>
+  </div>
+
+  <!-- 測驗互動區 -->
+  <div class="header-info">
+    <span class="badge" id="modeBadge">特訓模式</span>
+    <span id="progressText">進度：1 / 46</span>
+  </div>
+  <div class="kana" id="kanaDisplay">あ</div>
+  <button class="speak-btn" id="speakBtn" type="button">🔊 聽發音</button>
+  <input type="text" id="romajiInput" placeholder="輸入羅馬拼音" autocomplete="off" autofocus>
+  <button class="submit-btn" id="submitBtn">送出確認</button>
+</div>
+
+<script>
+  // ==========================================
+  // 1. 完整 46 個清音資料（包含行別、平假名、片假名、多拼法）
+  // ==========================================
+  const rowNames = ['あ行', 'か行', 'さ行', 'た行', 'な行', 'は行', 'ま行', 'や行', 'ら行', 'わ行'];
+
+  const fullKanaData = [
+    // あ行
+    { row: 'あ行', hira: 'あ', kata: 'ア', romaji: ['a'] },
+    { row: 'あ行', hira: 'い', kata: 'イ', romaji: ['i'] },
+    { row: 'あ行', hira: 'う', kata: 'ウ', romaji: ['u'] },
+    { row: 'あ行', hira: 'え', kata: 'エ', romaji: ['e'] },
+    { row: 'あ行', hira: 'お', kata: 'オ', romaji: ['o'] },
+    // か行
+    { row: 'か行', hira: 'か', kata: 'カ', romaji: ['ka'] },
+    { row: 'か行', hira: 'き', kata: 'キ', romaji: ['ki'] },
+    { row: 'か行', hira: 'く', kata: 'ク', romaji: ['ku'] },
+    { row: 'か行', hira: 'け', kata: 'ケ', romaji: ['ke'] },
+    { row: 'か行', hira: 'こ', kata: 'コ', romaji: ['ko'] },
+    // さ行
+    { row: 'さ行', hira: 'さ', kata: 'サ', romaji: ['sa'] },
+    { row: 'さ行', hira: 'し', kata: 'シ', romaji: ['shi', 'si'] },
+    { row: 'さ行', hira: 'す', kata: 'ス', romaji: ['su'] },
+    { row: 'さ行', hira: 'せ', kata: 'セ', romaji: ['se'] },
+    { row: 'さ行', hira: 'そ', kata: 'ソ', romaji: ['so'] },
+    // た行
+    { row: 'た行', hira: 'た', kata: 'タ', romaji: ['ta'] },
+    { row: 'た行', hira: 'ち', kata: 'チ', romaji: ['chi', 'ti'] },
+    { row: 'た行', hira: 'つ', kata: 'ツ', romaji: ['tsu', 'tu'] },
+    { row: 'た行', hira: 'て', kata: 'テ', romaji: ['te'] },
+    { row: 'た行', hira: 'と', kata: 'ト', romaji: ['to'] },
+    // な行
+    { row: 'な行', hira: 'な', kata: 'ナ', romaji: ['na'] },
+    { row: 'な行', hira: 'に', kata: 'ニ', romaji: ['ni'] },
+    { row: 'な行', hira: 'ぬ', kata: 'ヌ', romaji: ['nu'] },
+    { row: 'な行', hira: 'ね', kata: 'ネ', romaji: ['ne'] },
+    { row: 'な行', hira: 'の', kata: 'ノ', romaji: ['no'] },
+    // は行
+    { row: 'は行', hira: 'は', kata: 'ハ', romaji: ['ha'] },
+    { row: 'は行', hira: 'ひ', kata: 'ヒ', romaji: ['hi'] },
+    { row: 'は行', hira: 'ふ', kata: 'フ', romaji: ['fu', 'hu'] },
+    { row: 'は行', hira: 'へ', kata: 'ヘ', romaji: ['he'] },
+    { row: 'は行', hira: 'ほ', kata: 'ホ', romaji: ['ho'] },
+    // ま行
+    { row: 'ま行', hira: 'ま', kata: 'マ', romaji: ['ma'] },
+    { row: 'ま行', hira: 'み', kata: 'ミ', romaji: ['mi'] },
+    { row: 'ま行', hira: 'む', kata: 'ム', romaji: ['mu'] },
+    { row: 'ま行', hira: 'め', kata: 'メ', romaji: ['me'] },
+    { row: 'ま行', hira: 'も', kata: 'モ', romaji: ['mo'] },
+    // や行
+    { row: 'や行', hira: 'や', kata: 'ヤ', romaji: ['ya'] },
+    { row: 'や行', hira: 'ゆ', kata: 'ユ', romaji: ['yu'] },
+    { row: 'や行', hira: 'よ', kata: 'ヨ', romaji: ['yo'] },
+    // ら行
+    { row: 'ら行', hira: 'ら', kata: 'ラ', romaji: ['ra'] },
+    { row: 'ら行', hira: 'り', kata: 'リ', romaji: ['ri'] },
+    { row: 'ら行', hira: 'る', kata: 'ル', romaji: ['ru'] },
+    { row: 'ら行', hira: 'れ', kata: 'レ', romaji: ['re'] },
+    { row: 'ら行', hira: 'ろ', kata: 'ロ', romaji: ['ro'] },
+    // わ行 & ん
+    { row: 'わ行', hira: 'わ', kata: 'ワ', romaji: ['wa'] },
+    { row: 'わ行', hira: 'を', kata: 'ヲ', romaji: ['wo', 'o'] },
+    { row: 'わ行', hira: 'ん', kata: 'ン', romaji: ['n', 'nn'] }
+  ];
+
+  // ==========================================
+  // 2. 狀態與 DOM 元素初始化
+  // ==========================================
+  let currentPool = [];
+  let wrongPool = [];
+  let currentIndex = 0;
+
+  const rowCheckboxesContainer = document.getElementById('rowCheckboxes');
+  const kanaDisplay = document.getElementById('kanaDisplay');
+  const romajiInput = document.getElementById('romajiInput');
+  const progressText = document.getElementById('progressText');
+  const modeBadge = document.getElementById('modeBadge');
+  const submitBtn = document.getElementById('submitBtn');
+  const speakBtn = document.getElementById('speakBtn');
+
+  // 動態產生 10 個行別勾選框
+  rowNames.forEach(row => {
+    const label = document.createElement('label');
+    label.innerHTML = `<input type="checkbox" name="rowFilter" value="${row}" checked> ${row}`;
+    rowCheckboxesContainer.appendChild(label);
+  });
+
+  // ==========================================
+  // 3. 語音朗讀與輔助工具
+  // ==========================================
+  function speakJapanese(text) {
+    if (!('speechSynthesis' in window)) return;
+    const ttsMode = document.querySelector('input[name="ttsMode"]:checked').value;
+    if (ttsMode === 'off') return;
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'ja-JP';
+    utterance.rate = 0.85;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function shuffleArray(array) {
+    const newArr = [...array];
+    for (let i = newArr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+    }
+    return newArr;
+  }
+
+  // 根據使用者的勾選條件建立題庫
+  function buildFilteredPool() {
+    const scriptType = document.querySelector('input[name="scriptType"]:checked').value;
+    const checkedRows = Array.from(document.querySelectorAll('input[name="rowFilter"]:checked')).map(cb => cb.value);
+
+    if (checkedRows.length === 0) {
+      alert('請至少勾選一個行別（例如「あ行」）！');
+      return null;
+    }
+
+    const filtered = fullKanaData.filter(item => checkedRows.includes(item.row));
+    const pool = [];
+
+    filtered.forEach(item => {
+      if (scriptType === 'hira' || scriptType === 'both') {
+        pool.push({ jp: item.hira, romaji: item.romaji });
+      }
+      if (scriptType === 'kata' || scriptType === 'both') {
+        pool.push({ jp: item.kata, romaji: item.romaji });
+      }
+    });
+
+    return pool;
+  }
+
+  // ==========================================
+  // 4. 測驗核心流程
+  // ==========================================
+  function startQuiz(sourceList, review = false) {
+    if (!sourceList || sourceList.length === 0) return;
+
+    currentPool = shuffleArray(sourceList);
+    wrongPool = [];
+    currentIndex = 0;
+
+    modeBadge.textContent = review ? '錯題複習' : '特訓模式';
+    modeBadge.className = review ? 'badge review' : 'badge';
+
+    showCurrentKana();
+  }
+
+  function showCurrentKana() {
+    const currentItem = currentPool[currentIndex];
+    kanaDisplay.textContent = currentItem.jp;
+    progressText.textContent = `進度：${currentIndex + 1} / ${currentPool.length}`;
+    romajiInput.value = '';
+    romajiInput.focus();
+
+    const ttsMode = document.querySelector('input[name="ttsMode"]:checked').value;
+    if (ttsMode === 'onShow') {
+      speakJapanese(currentItem.jp);
+    }
+  }
+
+  function checkAnswer() {
+    const userAnswer = romajiInput.value.trim().toLowerCase();
+    if (!userAnswer) return;
+
+    const currentItem = currentPool[currentIndex];
+    const isCorrect = currentItem.romaji.includes(userAnswer);
+    const answerDisplay = currentItem.romaji.join(' 或 ');
+
+    const ttsMode = document.querySelector('input[name="ttsMode"]:checked').value;
+    if (ttsMode === 'onAnswer') {
+      speakJapanese(currentItem.jp);
+    }
+
+    if (isCorrect) {
+      setTimeout(() => {
+        const goNext = confirm(`✅ 答對了！「${currentItem.jp}」就是 ${answerDisplay}。\n\n按「確定」進入下一題，按「取消」留在這題重練。`);
+        if (goNext) {
+          nextQuestion();
+        } else {
+          romajiInput.value = '';
+          romajiInput.focus();
+        }
+      }, 100);
+    } else {
+      if (!wrongPool.includes(currentItem)) {
+        wrongPool.push(currentItem);
+      }
+
+      setTimeout(() => {
+        const retryNow = confirm(`❌ 答錯囉！正確答案是「${answerDisplay}」。\n（已加入本輪錯題清單）\n\n按「確定」立刻重試一次，按「取消」先跳下一題。`);
+        if (retryNow) {
+          romajiInput.value = '';
+          romajiInput.focus();
+        } else {
+          nextQuestion();
+        }
+      }, 100);
+    }
+  }
+
+  function nextQuestion() {
+    currentIndex++;
+    if (currentIndex >= currentPool.length) {
+      if (wrongPool.length > 0) {
+        const reviewWrong = confirm(`📊 本輪結束！你總共答錯了 ${wrongPool.length} 個字。\n\n按「確定」只針對這 ${wrongPool.length} 個錯題進行打亂重練，\n按「取消」重新開始目前設定的題庫。`);
+        if (reviewWrong) {
+          startQuiz(wrongPool, true);
+        } else {
+          startQuiz(buildFilteredPool(), false);
+        }
+      } else {
+        const restart = confirm('🎉 太強了！本輪全部答對無誤！\n\n按「確定」重新打亂順序再來一輪。');
+        if (restart) {
+          startQuiz(buildFilteredPool(), false);
+        }
+      }
+    } else {
+      showCurrentKana();
+    }
+  }
+
+  // ==========================================
+  // 5. 事件綁定
+  // ==========================================
+  document.getElementById('selectAllBtn').addEventListener('click', () => {
+    document.querySelectorAll('input[name="rowFilter"]').forEach(cb => cb.checked = true);
+  });
+
+  document.getElementById('clearAllBtn').addEventListener('click', () => {
+    document.querySelectorAll('input[name="rowFilter"]').forEach(cb => cb.checked = false);
+  });
+
+  document.getElementById('applySettingsBtn').addEventListener('click', () => {
+    const newPool = buildFilteredPool();
+    if (newPool) {
+      startQuiz(newPool, false);
+    }
+  });
+
+  speakBtn.addEventListener('click', () => {
+    const currentItem = currentPool[currentIndex];
+    // 手動點擊「聽發音」時強制發音，不受靜音模式限制
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(currentItem.jp);
+    utterance.lang = 'ja-JP';
+    utterance.rate = 0.85;
+    window.speechSynthesis.speak(utterance);
+    romajiInput.focus();
+  });
+
+  submitBtn.addEventListener('click', checkAnswer);
+  romajiInput.addEventListener('keypress', function(event) {
+    if (event.key === 'Enter') {
+      checkAnswer();
+    }
+  });
+
+  // 頁面載入時啟動預設題庫
+  startQuiz(buildFilteredPool(), false);
+</script>
+
+</body>
+</html>
